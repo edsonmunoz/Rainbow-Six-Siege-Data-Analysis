@@ -14,7 +14,14 @@ As players ascend in rank, their approaches become more methodical, coordinated,
 Results for each hypothesis are under [Results](#results).
 
 ## Cleaning steps
-SQL file provides queries run for data cleaning in order.
+The SQL files in `sql/` clean the data in order. All paths are relative to this folder.
+
+**To rebuild the data:**
+1. Download the Kaggle CSVs (22 files) into `data/raw/`, or make `data/raw` a link to the folder that holds them (`ln -s /path/to/csvs data/raw`).
+2. Run `python run_pipeline.py` (all steps, about 4–5 minutes) or `python run_pipeline.py 02 03` (only those steps). It works from any directory.
+3. Run any script in `analysis/` (e.g. `python analysis/h1_operator_diversity.py`) to rebuild its CSV and charts.
+
+`data/` is not committed (the files are up to ~1 GB, over GitHub's limit).
 
 | Step | File | Output (`data/`) | Rows |
 |---|---|---|---|
@@ -181,6 +188,45 @@ Script: `analysis/h5_close_matches.py`. Round winner from `haswon` (if only the 
 
 Charts: `h5_blowout_close.png`, `h5_final_scores.png`.
 
+### Extra facts
+Script: `analysis/extra_facts.py`. Rates are per pick (one player playing one round as that operator), so popular operators don't top the list just by being picked more. Full tables: `analysis/output/extra_operators.csv`, `extra_maps.csv`, `extra_kd_summary.csv`.
+
+**Operators**
+| Fact | Operator | Value |
+|---|---|---|
+| Most kills per round | Ash (attacker) | 0.86 |
+| Fewest kills per round | Montagne (attacker) | 0.39 |
+| Most total kills | Ash | 1,285,163 |
+| Best kill/death ratio | Ash | 1.22 |
+| Worst kill/death ratio | Montagne | 0.57 |
+| Highest death rate | GSG9 Reserve | 77.5% of picks |
+| Lowest death rate | Twitch | 65.5% of picks |
+| Most total deaths | Jäger | 1,152,477 |
+
+**Average K/D ratio** (total kills / total deaths)
+| Group | Kills | Deaths | K/D |
+|---|---|---|---|
+| All players | 15,104,407 | 15,179,661 | **0.995** |
+| Attackers | 7,770,250 | 7,343,391 | 1.058 |
+| Defenders | 7,334,157 | 7,836,270 | 0.936 |
+
+- The average K/D is just under 1. Every kill is someone's death, so the gap means some deaths have no enemy kill attached (for example suicides, team kills or environmental deaths).
+- Attackers out-kill defenders (1.06 vs. 0.94), and 10 operators are above the average, 9 of them attackers. Jäger is the only defender above the average.
+
+- **Ash mogs Montagne:** Ash gets 2.2× as many kills per round (0.86 vs. 0.39). Montagne is a shield operator built to protect and gather information, not to frag, so this is expected.
+- Attackers dominate the top of the kill list: 8 of the top 9 are attackers. Jäger is the only defender in the top 9 (2nd, 0.80).
+- Reserves sit near the bottom on kills and at the top on death rate (75–78%), as expected for the basic "recruit" operators.
+
+**Maps**
+| Fact | Map | Death rate (player-rounds ending in death) |
+|---|---|---|
+| Most deaths | Skyscraper | 71.7% |
+| Fewest deaths | Bartlett U. | 70.4% |
+
+- Maps barely differ: all 16 are within 1.3 points (70.4%–71.7%). The map affects who wins (hypothesis 4) much more than how deadly a round is.
+
+Charts: `extra_operator_kills.png`, `extra_operator_kd.png`, `extra_map_deaths.png`.
+
 ## Assumptions
 Decisions made during cleaning and analysis that the results depend on:
 
@@ -216,9 +262,4 @@ Decisions made during cleaning and analysis that the results depend on:
   - A drop in any later round counts as quitting, even if the player rejoins.
 
 ## Remaining steps
-1. **Extra facts:** operators with the most and fewest kills and deaths; maps with the most and fewest deaths.
-2. **Housekeeping:**
-   - Fix `.gitignore` before the first commit. It ignores `Data_Exploration.py` and `analysis/` (so the analysis code wouldn't be committed) but not `data/`, and the parquet files exceed GitHub's 100 MB limit.
-   - `Data_Merge.py` writes to a folder that doesn't exist; remove it or point it at `data/combined.parquet`.
-   - The SQL steps use paths relative to the repo root; note this or switch them to paths relative to `R6_Data_Analysis/`.
-3. **Write-up:** state the hypothesis 3 tracking assumption as a limitation alongside the results. Hypotheses 1 and 4 came out unsupported, which is a finding in itself: say so plainly, and present the side-balance shift (hypothesis 4) and operator concentration (hypothesis 1) as what the data shows instead.
+1. **Write-up:** state the hypothesis 3 tracking assumption as a limitation alongside the results. Hypotheses 1 and 4 came out unsupported, which is a finding in itself: say so plainly, and present the side-balance shift (hypothesis 4) and operator concentration (hypothesis 1) as what the data shows instead.

@@ -6,13 +6,13 @@
 --     8 such pairs remain after (a): same player logged twice with a different loadout and an
 --     impossible round duration. Keep one row per pair (first by weapon/gadget name, so the
 --     choice is repeatable) to preserve the team's player count.
--- Run from the repo root, like the earlier steps.
+-- Run from the R6_Data_Analysis folder (or with run_pipeline.py).
 COPY (
     SELECT *
-    FROM (SELECT DISTINCT * FROM read_parquet('R6_Data_Analysis/data/bomb_no_long_rounds.parquet'))
+    FROM (SELECT DISTINCT * FROM read_parquet('data/bomb_no_long_rounds.parquet'))
     QUALIFY operator LIKE '%RESERVE'
          OR ROW_NUMBER() OVER (
                 PARTITION BY platform, matchid, dateid, roundnumber, team, operator
                 ORDER BY primaryweapon, secondaryweapon, secondarygadget
             ) = 1
-) TO 'R6_Data_Analysis/data/deduplicated.parquet' (FORMAT PARQUET);
+) TO 'data/deduplicated.parquet' (FORMAT PARQUET);
